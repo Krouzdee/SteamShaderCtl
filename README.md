@@ -28,7 +28,7 @@ On Linux, Steam's **Shader Pre-Caching** often downloads gigabytes of Vulkan sha
 
 ### Run from source
 ```bash
-git clone https://github.com
+git clone https://github.com/Krouzdee/SteamShaderCtl.git
 cd SteamShaderCtl
 
 python -m venv .venv
