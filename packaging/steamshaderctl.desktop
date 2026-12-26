@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=SteamShaderCtl
+Comment=Per-game Steam shader cache manager, freezer, and blocker
+Exec=steamshaderctl
+Icon=steam
+Terminal=false
+Type=Application
+Categories=Utility;Game;
+Keywords=steam;shader;cache;vulkan;
