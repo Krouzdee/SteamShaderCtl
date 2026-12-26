@@ -25,12 +25,24 @@ On Linux, Steam's **Shader Pre-Caching** often downloads gigabytes of Vulkan sha
 
 ## Installation & Usage
 
-### Prerequisites
-- Linux (tested on CachyOS / Arch Linux)
-- Python 3.12+
-- `PySide6` and `vdf`
+### Arch Linux / CachyOS (System-wide via PKGBUILD)
+Installs `steamshaderctl` globally and adds an application launcher entry without needing a manual virtual environment:
 
-### Run from source
+```bash
+git clone https://github.com/Krouzdee/SteamShaderCtl.git
+cd SteamShaderCtl/packaging
+updpkgsums
+makepkg -si
+```
+
+Once installed, launch it from your application menu or run `steamshaderctl` in any terminal. To uninstall later:
+```bash
+sudo pacman -R steamshaderctl
+```
+
+### Other Linux Distributions (Run from source)
+Requires Python 3.12+, `PySide6`, and `vdf`:
+
 ```bash
 git clone https://github.com/Krouzdee/SteamShaderCtl.git
 cd SteamShaderCtl

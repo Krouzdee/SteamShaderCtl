@@ -1,0 +1,23 @@
+# Maintainer: Krouzdee
+pkgname=steamshaderctl
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Per-game Steam shadercache manager, freezer, and blocker for Linux"
+arch=('any')
+url="https://github.com/Krouzdee/SteamShaderCtl.git"
+license=('Unlicense')
+depends=('python' 'pyside6' 'python-vdf')
+makedepends=('python-build' 'python-installer' 'python-wheel' 'python-setuptools')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cd "SteamShaderCtl-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "SteamShaderCtl-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 packaging/steamshaderctl.desktop "$pkgdir/usr/share/applications/steamshaderctl.desktop"
+}
