@@ -8,6 +8,8 @@ from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal, Slot
 from steamshaderctl.core.cache import (
     block_game_cache,
     clear_game_cache,
+    freeze_game_cache,
+    unfreeze_game_cache,
     unblock_game_cache,
 )
 from steamshaderctl.core.scanner import scan_game_cache
@@ -23,7 +25,7 @@ class CacheJobResult:
     app_id: str
     success: bool
     updated_game: Game
-    operation: str  # "clear" | "block" | "unblock"
+    operation: str  # "clear" | "block" | "unblock" | "freeze" | "unfreeze"
 
 
 class _CacheJobSignals(QObject):
@@ -54,10 +56,14 @@ class CacheJobRunnable(QRunnable):
                 ok = block_game_cache(self._game, dry_run=self._dry_run)
             elif self._operation == "unblock":
                 ok = unblock_game_cache(self._game, dry_run=self._dry_run)
+            elif self._operation == "freeze":
+                ok = freeze_game_cache(self._game, dry_run=self._dry_run)
+            elif self._operation == "unfreeze":
+                ok = unfreeze_game_cache(self._game, dry_run=self._dry_run)
             else:
                 raise ValueError(f"Unknown cache operation: {self._operation!r}")
 
-            # Re-scan to get authoritative state (size, blocked flag, path).
+            # Re-scan to get authoritative state (size, blocked flag, frozen flag, path).
             updated = scan_game_cache(self._game)
             self.signals.finished.emit(
                 CacheJobResult(

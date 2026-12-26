@@ -35,7 +35,7 @@ def confirm_clear(parent: QWidget, games: Iterable[Game]) -> bool:
         text = f"Clear shader cache for <b>{len(games)} games</b>?"
 
     detail = (
-        f"This will free approximately {_format_size(total)} of disk space.\n"
+        f"This will free approximately <b>{_format_size(total)}</b> of disk space.\n"
         "Games may stutter on first launch until the cache is rebuilt."
     )
 
@@ -60,6 +60,8 @@ def confirm_block(parent: QWidget, games: Iterable[Game]) -> bool:
     if not games:
         return False
 
+    total = sum(g.cache_size for g in games)
+
     if len(games) == 1:
         text = (
             f"Block shader cache for <b>{games[0].name}</b> "
@@ -69,8 +71,8 @@ def confirm_block(parent: QWidget, games: Iterable[Game]) -> bool:
         text = f"Block shader cache for <b>{len(games)} games</b>?"
 
     detail = (
-        "The cache directory will be replaced with a marker file, "
-        "preventing Steam from writing new shader data."
+        f"This will delete <b>{_format_size(total)}</b> of cache data and prevent "
+        "Steam from writing new shader data."
     )
 
     box = QMessageBox(parent)

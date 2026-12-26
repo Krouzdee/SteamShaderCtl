@@ -11,3 +11,4 @@ class Game:
     shadercache_path: Path | None = None
     cache_size: int = 0
     is_blocked: bool = False
+    is_frozen: bool = False

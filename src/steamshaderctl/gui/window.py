@@ -251,6 +251,18 @@ class MainWindow(QMainWindow):
         self.unblock_button.clicked.connect(self._on_unblock_clicked)
         actions.addWidget(self.unblock_button)
 
+        self.freeze_button = QPushButton("Freeze")
+        self.freeze_button.setObjectName("FreezeButton")
+        self.freeze_button.setEnabled(False)
+        self.freeze_button.clicked.connect(self._on_freeze_clicked)
+        actions.addWidget(self.freeze_button)
+
+        self.unfreeze_button = QPushButton("Unfreeze")
+        self.unfreeze_button.setObjectName("UnfreezeButton")
+        self.unfreeze_button.setEnabled(False)
+        self.unfreeze_button.clicked.connect(self._on_unfreeze_clicked)
+        actions.addWidget(self.unfreeze_button)
+
         actions.addStretch()
 
         self.refresh_button = QPushButton("Refresh List")
@@ -374,12 +386,10 @@ class MainWindow(QMainWindow):
                 Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
             )
 
-            status_text = "Blocked" if game.is_blocked else "Active"
+            status_text, status_color = self._get_status_display(game)
             status_item = QTableWidgetItem(status_text)
             status_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-            status_item.setForeground(
-                QColor("#ff5555") if game.is_blocked else QColor("#50fa7b")
-            )
+            status_item.setForeground(QColor(status_color))
 
             for column, item in enumerate(
                 (name_item, app_id_item, library_item, size_item, status_item)
@@ -438,6 +448,22 @@ class MainWindow(QMainWindow):
         )
         self.unblock_button.setEnabled(can_unblock)
 
+        # Freeze: only for games that are not blocked and not already frozen.
+        can_freeze = (
+            has_selection
+            and not any_busy
+            and any(not g.is_blocked and not g.is_frozen for g in selected)
+        )
+        self.freeze_button.setEnabled(can_freeze)
+
+        # Unfreeze: only for games that are currently frozen.
+        can_unfreeze = (
+            has_selection
+            and not any_busy
+            and any(g.is_frozen for g in selected)
+        )
+        self.unfreeze_button.setEnabled(can_unfreeze)
+
     # ----------------------------------------------------- Action handlers
     def _on_clear_clicked(self) -> None:
         selected = self._selected_games()
@@ -465,6 +491,22 @@ class MainWindow(QMainWindow):
             return
         for game in targets:
             self._run_job(game, "unblock")
+
+    def _on_freeze_clicked(self) -> None:
+        selected = self._selected_games()
+        targets = [g for g in selected if not g.is_blocked and not g.is_frozen]
+        if not targets:
+            return
+        for game in targets:
+            self._run_job(game, "freeze")
+
+    def _on_unfreeze_clicked(self) -> None:
+        selected = self._selected_games()
+        targets = [g for g in selected if g.is_frozen]
+        if not targets:
+            return
+        for game in targets:
+            self._run_job(game, "unfreeze")
 
     # -------------------------------------------------------------- Jobs
     def _run_job(self, game: Game, operation: str) -> None:
@@ -540,13 +582,11 @@ class MainWindow(QMainWindow):
         if size_item is not None:
             size_item.setText(self._format_size(game.cache_size))
 
+        status_text, status_color = self._get_status_display(game)
         status_item = self.games_table.item(row, 4)
         if status_item is not None:
-            status_text = "Blocked" if game.is_blocked else "Active"
             status_item.setText(status_text)
-            status_item.setForeground(
-                QColor("#ff5555") if game.is_blocked else QColor("#50fa7b")
-            )
+            status_item.setForeground(QColor(status_color))
 
     def _mark_row_busy(self, app_id: str, operation: str) -> None:
         row = self._find_row_by_app_id(app_id)
@@ -562,12 +602,13 @@ class MainWindow(QMainWindow):
         if row < 0:
             return
         game = next((g for g in self.games if g.app_id == app_id), None)
+        if game is None:
+            return
+        status_text, status_color = self._get_status_display(game)
         status_item = self.games_table.item(row, 4)
-        if status_item is not None and game is not None:
-            status_item.setText("Blocked" if game.is_blocked else "Active")
-            status_item.setForeground(
-                QColor("#ff5555") if game.is_blocked else QColor("#50fa7b")
-            )
+        if status_item is not None:
+            status_item.setText(status_text)
+            status_item.setForeground(QColor(status_color))
 
     # ---------------------------------------------------------- Utilities
     def _is_system_tool(self, game: Game) -> bool:
@@ -583,6 +624,15 @@ class MainWindow(QMainWindow):
                 return f"{value:.1f} {unit}" if unit != "B" else f"{int(value)} B"
             value /= 1024
         return f"{value:.1f} TB"
+
+    @staticmethod
+    def _get_status_display(game: Game) -> tuple[str, str]:
+        """Return (status_text, color_hex) for the given game state."""
+        if game.is_blocked:
+            return "Blocked", "#ff5555"
+        if game.is_frozen:
+            return "Frozen", "#8be9fd"
+        return "Active", "#50fa7b"
 
     def _append_log(self, message: str) -> None:
         self.log_view.append(message)
