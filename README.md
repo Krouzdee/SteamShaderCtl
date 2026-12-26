@@ -1,6 +1,6 @@
 # SteamShaderCtl
 
-A lightweight, safe per-game Steam shader cache (`shadercache`) manager and blocker for Linux, built with Python and PySide6.
+A lightweight, safe per-game Steam shader cache (`shadercache`) manager, freezer, and blocker for Linux, built with Python and PySide6.
 
 ![SteamShaderCtl Preview](assets/preview.png)
 
@@ -10,9 +10,13 @@ On Linux, Steam's **Shader Pre-Caching** often downloads gigabytes of Vulkan sha
 **SteamShaderCtl** gives you granular per-game control:
 - **Inspect:** Automatically scans all Steam libraries (`libraryfolders.vdf`, including secondary SSDs and HDDs) and calculates exact `shadercache` sizes per game.
 - **Clean:** Safely deletes shader cache directories for selected games with dry-run preview and confirmation dialogs.
-- **Block / Unblock:** Replaces a game's `shadercache/<AppID>` folder with a verified marker file (`SteamShaderCtl cache block`), preventing Steam from re-downloading shader updates for that specific title while keeping shader pre-caching enabled for others.
+- **Freeze / Unfreeze:** Keeps already downloaded shaders intact while recursively removing write permissions (`0o555` / `0o444`), letting games use existing caches without Steam re-downloading or overwriting them on every launch.
+- **Block / Unblock:** Replaces a game's `shadercache/<AppID>` folder with a verified marker file (`SteamShaderCtl cache block`), preventing Steam from downloading shader updates for that specific title while keeping shader pre-caching enabled for others.
 
-> **Note on Steam Behavior:** When Steam attempts to download shader updates for a blocked game, it will display a **"Disk write error"** in the Downloads tab. This is expected — Steam hits the marker file and skips the download without affecting the game itself. Simply dismiss the item in Steam's download queue. After unblocking a game, launch it once to trigger shader pre-caching again.
+> **Note on Steam Behavior:**
+> - When Steam attempts to download or update shaders for a **Blocked** or **Frozen** game, it will display a **"Disk write error"** in the Downloads tab. This is expected — Steam cannot write to the cache directory and skips the download without affecting the game itself. Simply dismiss the item in Steam's download queue.
+> - After **Unblocking** a game, launch it once to trigger shader pre-caching again.
+> - If a **Frozen** game receives a major patch, temporarily **Unfreeze** it so Steam can update its shader cache, then freeze it again.
 
 ## Safety
 - Strict path validation (`resolve()` + `is_relative_to()`) preventing directory traversal outside `steamapps/shadercache`.
