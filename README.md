@@ -34,6 +34,7 @@ cd SteamShaderCtl/packaging
 updpkgsums
 makepkg -si
 ```
+# After installation, you can safely remove the cloned SteamShaderCtl directory.
 
 Once installed, launch it from your application menu or run `steamshaderctl` in any terminal. To uninstall later:
 ```bash
