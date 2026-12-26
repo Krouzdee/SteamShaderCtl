@@ -24,3 +24,8 @@ htmlcov/
 
 *.log
 context_code.txt
+
+packaging/*.tar.*
+packaging/*.pkg.tar.*
+packaging/src/
+packaging/pkg/

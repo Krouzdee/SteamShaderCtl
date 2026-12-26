@@ -9,7 +9,7 @@ license=('Unlicense')
 depends=('python' 'pyside6' 'python-vdf')
 makedepends=('python-build' 'python-installer' 'python-wheel' 'python-setuptools')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('125ebc9a8be6cd53910803d77196f709bc37fe92aa2f2136ceaa8f196776d46d')
 
 build() {
     cd "SteamShaderCtl-$pkgver"
